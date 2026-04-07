@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI  Based Email  classification </title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+        }
+
+        textarea {
+            width: 60%;
+            height: 150px;
+            margin: 20px;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #ff9800;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            width: 60%;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            text-align: left;
+        }
+
+        .high { border-left: 8px solid red; }
+        .medium { border-left: 8px solid orange; }
+        .low { border-left: 8px solid green; }
+
+    </style>
+</head>
+<body>
+
+<h1>🤖 AI Based Email Classification</h1>
+
+<textarea id="emailText" placeholder="Paste your email here..."></textarea><br>
+<button onclick="analyzeEmail()">Analyze Email</button>
+
+<div id="result" class="card"></div>
+
+<script>
+
+// 🧠 Keyword datasets
+const data = {
+    job: ["interview", "job", "internship", "hiring", "opportunity", "apply"],
+    spam: ["lottery", "win", "money", "click", "free", "offer", "prize"],
+    urgent: ["urgent", "asap", "immediately", "tomorrow", "deadline"],
+    meeting: ["meeting", "schedule", "project", "discussion"]
+};
+
+// 🎙️ Voice
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+    window.speechSynthesis.speak(speech);
+}
+
+// 🚀 Main Logic
+function analyzeEmail() {
+
+    let text = document.getElementById("emailText").value.toLowerCase();
+
+    let score = {
+        job: 0,
+        spam: 0,
+        urgent: 0,
+        meeting: 0
+    };
+
+    // Score calculation
+    for (let key in data) {
+        data[key].forEach(word => {
+            if (text.includes(word)) {
+                score[key]++;
+            }
+        });
+    }
+
+    // Decision variables
+    let category = "General";
+    let priority = "Low";
+    let action = "Read Later";
+    let risk = "Safe";
+    let classType = "low";
+
+    // Logic
+    if (score.spam > 0) {
+        category = "Spam";
+        priority = "High";
+        action = "Ignore Immediately ❌";
+        risk = "High Risk 🚨";
+        classType = "high";
+    }
+    else if (score.job > 0 && score.urgent > 0) {
+        category = "Job Opportunity";
+        priority = "High";
+        action = "Apply Now 🚀";
+        risk = "Safe";
+        classType = "high";
+    }
+    else if (score.meeting > 0 || score.urgent > 0) {
+        category = "Important";
+        priority = "Medium";
+        action = "Reply / Attend ⚡";
+        risk = "Safe";
+        classType = "medium";
+    }
+
+    // Confidence
+    let confidence = score.job + score.spam + score.urgent + score.meeting;
+
+    // Show result
+    let resultDiv = document.getElementById("result");
+    resultDiv.className = "card " + classType;
+    resultDiv.style.display = "block";
+
+    resultDiv.innerHTML = `
+        <h2>📊 Email Analysis</h2>
+        <p><b>Category:</b> ${category}</p>
+        <p><b>Priority:</b> ${priority}</p>
+        <p><b>Risk Level:</b> ${risk}</p>
+        <p><b>Confidence Score:</b> ${confidence}</p>
+        <p><b>Suggested Action:</b> ${action}</p>
+    `;
+
+    // 🎙️ Voice Output
+    let voiceText = "This email is " + category + ". Priority is " + priority + ". Suggested action is " + action;
+    speak(voiceText);
+}
+
+</script>
+
+</body>
+</html>
